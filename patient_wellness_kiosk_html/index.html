@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087f78">
+  <title>Santhi Nursing Home | Patient Kiosk</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="app-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="app-icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- HEADER: hospital brand, language selector and reception phone -->
+<header class="topbar">
+  <a class="brand" href="#" data-view="home"><span class="brand-mark"><img src="https://raw.githubusercontent.com/aneesh662/inssnh/main/assets/santhi-hospital-logo.png" alt="Santhi Nursing Home logo" onerror="this.style.display='none'"></span> Santhi Nursing Home</a>
+  <div class="top-actions">
+    <label class="language-label" for="language">ഭാഷ</label>
+    <select id="language" aria-label="ഭാഷ തിരഞ്ഞെടുക്കുക"><option value="ml">മലയാളം</option><option value="en">English</option></select>
+    <button class="install-app-btn" id="installAppBtn" type="button" aria-label="Install Santhi Nursing Home app" title="Install app"><span aria-hidden="true">＋</span><span class="install-label">Install App</span></button><a class="header-call" href="tel:+918606252280">☎ <span id="headerCallText">റിസപ്ഷൻ</span></a><button class="icon-btn" id="homeBtn" title="Home" aria-label="Home">⌂</button>
+  </div>
+</header>
+<!-- MAIN APP: app.js renders the selected kiosk screen inside this element. -->
+<main id="app" class="page" aria-live="polite"></main>
+<footer><span>രോഗി ബോധവൽക്കരണത്തിനായി മാത്രം · രോഗനിർണയത്തിനോ ചികിത്സാ ഉപദേശത്തിനോ പകരമല്ല</span></footer>
+<!-- Load the application logic after the page elements are available. -->
+<script src="app.js"></script>
+<script>
+/* PWA setup: enables the top + install button on supported browsers. */
+(() => {
+  let installPrompt = null;
+  const installButton = document.getElementById("installAppBtn");
+  if (!installButton) return;
+  const isInstalled = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (isInstalled) installButton.hidden = true;
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+  installButton.addEventListener("click", async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.hidden = true;
+    } else {
+      alert("To install: open your browser menu and choose 'Install app' or 'Add to Home screen'.");
+    }
+  });
+  window.addEventListener("appinstalled", () => { installButton.hidden = true; });
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(error => console.warn("Service worker registration failed", error)));
+  }
+})();
+</script>
+</body>
+</html>
